@@ -22,7 +22,7 @@ public sealed partial class MainForm
     private readonly Button _getArtworkButton = new();
     private readonly ToolTip _tooltips = new();
     // The Online Assets tab has ONE status line; these two names just point at it.
-    private Label _x360DbStatusLabel => _onlineStatusLabel;
+    private Label _x360DbStatusLabel => _metadataStatusLabel;
     private readonly XboxUnityClient _xboxUnity;
     private readonly X360DbClient _x360Db;
     private readonly OriginalXboxMetadataClient _originalXbox = new();
@@ -134,11 +134,6 @@ public sealed partial class MainForm
             "If x360db has no icon, XboxUnity's icon is used.");
         x360DbRow.Controls.Add(_getArtworkButton);
 
-        var applyMetadataButton = new Button { Text = "Apply Metadata (this game)", AutoSize = true };
-        applyMetadataButton.Click += async (_, _) => await ApplyX360DbMetadataToContentDbAsync();
-        tips.SetToolTip(applyMetadataButton, "Fills in title, description, publisher, developer and release date in content.db. " +
-            "Shows exactly what will change and asks first. For every game at once, use \"Batch Apply Metadata\" at the top.");
-        x360DbRow.Controls.Add(applyMetadataButton);
         layout.Controls.Add(x360DbRow, 0, 3);
 
         // --- Screenshots (IGDB) ---
