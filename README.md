@@ -66,7 +66,7 @@ Open Aurora's `content.db`, browse its tables, and edit individual cells. The ed
 
 | Use | Requirement |
 |---|---|
-| Run the v0.9.3 Windows release | Windows x64. No separate .NET installation required. |
+| Run the v0.9.4 Windows release | Windows x64. No separate .NET installation required. |
 | Build from source | Windows and .NET 10 SDK |
 | Retrieve IGDB screenshots | Twitch developer Client ID and Client Secret |
 
