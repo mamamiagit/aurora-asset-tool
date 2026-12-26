@@ -27,6 +27,7 @@ public sealed partial class MainForm
 
         var loadRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         var loadButton = new Button { Text = "Load Background", AutoSize = true };
+        SetButtonIcon(loadButton, AurorixIcon.Folder);
         loadButton.Click += (_, _) => LoadBackgroundAsset();
         loadRow.Controls.Add(loadButton);
         layout.Controls.Add(loadRow, 0, 0);
@@ -40,6 +41,7 @@ public sealed partial class MainForm
 
         var buttonRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         var replaceButton = new Button { Name = "ReplaceBackgroundFromFile", Text = "Replace Background from file...", AutoSize = true };
+        SetButtonIcon(replaceButton, AurorixIcon.Import);
         replaceButton.Click += (_, _) => ReplaceBackgroundFromFile();
         buttonRow.Controls.Add(replaceButton);
 
