@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using AuroraAssetTool.AssetFormat;
 using FlaUI.Core;
+using Application = FlaUI.Core.Application;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
