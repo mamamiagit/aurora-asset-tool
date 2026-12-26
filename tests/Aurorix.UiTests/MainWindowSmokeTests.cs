@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using FlaUI.Core;
+using Application = FlaUI.Core.Application;
 using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
 using Xunit;
@@ -73,7 +74,7 @@ public sealed class MainWindowSmokeTests
                 "Icon/Banner",
                 "Screenshots",
                 "Online Assets",
-                "Database",
+                "Advanced",
             };
 
             foreach (string tab in expectedTabs)
@@ -84,10 +85,41 @@ public sealed class MainWindowSmokeTests
                 "Scan For Games",
                 "Check Missing Artwork",
                 "Batch Download All Artwork",
-                "Batch Apply Metadata (OG Xbox + Xbox 360)",
             };
 
             foreach (string controlName in expectedControls)
+            {
+                var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
+                Assert.NotNull(control);
+            }
+
+            var advancedTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Advanced").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(advancedTab);
+            advancedTab!.Click();
+
+            var databaseTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Database").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(databaseTab);
+            databaseTab!.Click();
+            Assert.NotNull(window.FindFirstDescendant(cf => cf.ByAutomationId("LoadContentDatabase")));
+
+            var metadataTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Metadata").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(metadataTab);
+            metadataTab!.Click();
+
+            foreach (string controlName in new[] { "Apply Metadata to Selected Game", "Batch Apply Metadata" })
+            {
+                var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
+                Assert.NotNull(control);
+            }
+
+            var onlineAssetsTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Online Assets").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(onlineAssetsTab);
+            onlineAssetsTab!.Click();
+            foreach (string controlName in new[] { "Search Covers", "Get Background, Icon + Banner", "Get Screenshots" })
             {
                 var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
                 Assert.NotNull(control);

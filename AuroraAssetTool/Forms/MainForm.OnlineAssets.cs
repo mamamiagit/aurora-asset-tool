@@ -22,7 +22,7 @@ public sealed partial class MainForm
     private readonly Button _getArtworkButton = new();
     private readonly ToolTip _tooltips = new();
     // The Online Assets tab has ONE status line; these two names just point at it.
-    private Label _x360DbStatusLabel => _onlineStatusLabel;
+    private Label _x360DbStatusLabel => _metadataStatusLabel;
     private readonly XboxUnityClient _xboxUnity;
     private readonly X360DbClient _x360Db;
     private readonly OriginalXboxMetadataClient _originalXbox = new();
@@ -54,7 +54,8 @@ public sealed partial class MainForm
         // --- Covers (XboxUnity) ---
         var searchRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         searchRow.Controls.Add(Heading("Covers (XboxUnity)"));
-        var searchButton = new Button { Name = "SearchCovers", Text = "Search Covers", AutoSize = true };
+                var searchButton = new Button { Name = "SearchCovers", Text = "Search Covers", AutoSize = true };
+        SetButtonIcon(searchButton, AurorixIcon.Search);
         searchButton.Click += async (_, _) => await SearchCoversAsync();
         tips.SetToolTip(searchButton, "Finds covers for the Title ID above. Browse them below, then click \"Use this cover\".");
         searchRow.Controls.Add(searchButton);
@@ -128,22 +129,19 @@ public sealed partial class MainForm
 
         _getArtworkButton.Name = "GetX360DbArtwork";
         _getArtworkButton.Text = "Get Background, Icon + Banner";
+        SetButtonIcon(_getArtworkButton, AurorixIcon.Download);
         _getArtworkButton.AutoSize = true;
         _getArtworkButton.Click += async (_, _) => await FetchAllX360DbArtworkAsync();
         tips.SetToolTip(_getArtworkButton, "Downloads the Background, Icon and Banner for the Title ID above from x360db and saves them. " +
             "If x360db has no icon, XboxUnity's icon is used.");
         x360DbRow.Controls.Add(_getArtworkButton);
 
-        var applyMetadataButton = new Button { Text = "Apply Metadata (this game)", AutoSize = true };
-        applyMetadataButton.Click += async (_, _) => await ApplyX360DbMetadataToContentDbAsync();
-        tips.SetToolTip(applyMetadataButton, "Fills in title, description, publisher, developer and release date in content.db. " +
-            "Shows exactly what will change and asks first. For every game at once, use \"Batch Apply Metadata\" at the top.");
-        x360DbRow.Controls.Add(applyMetadataButton);
         layout.Controls.Add(x360DbRow, 0, 3);
 
         // --- Screenshots (IGDB) ---
         var igdbRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
         igdbRow.Controls.Add(Heading("Screenshots (IGDB)"));        var screenshotsButton = new Button { Text = "Get Screenshots", AutoSize = true };
+        SetButtonIcon(screenshotsButton, AurorixIcon.Screenshot);
         screenshotsButton.Name = "GetIgdbScreenshots";
         screenshotsButton.Click += async (_, _) => await FetchIgdbScreenshotsAsync();
         tips.SetToolTip(screenshotsButton, "Downloads screenshots from IGDB. Needs a free Twitch Client ID/Secret (Settings > IGDB API Credentials...) " +

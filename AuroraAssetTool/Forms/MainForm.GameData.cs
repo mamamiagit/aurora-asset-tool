@@ -18,7 +18,8 @@ public sealed partial class MainForm
         row.Controls.Add(new Label { Text = "GameData folder:", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
         _gameDataPathBox.Width = 320;
         row.Controls.Add(_gameDataPathBox);
-        var browseGameData = new Button { Text = "...", AutoSize = true };
+        var browseGameData = new Button { Text = "Browse...", AutoSize = true };
+        SetButtonIcon(browseGameData, AurorixIcon.Folder);
         browseGameData.Click += (_, _) =>
         {
             using var dialog = new FolderBrowserDialog { Description = "Select the Aurora GameData folder" };
@@ -28,6 +29,7 @@ public sealed partial class MainForm
         row.Controls.Add(browseGameData);
 
         _detectGameDataButton.Text = "Auto-detect (USB)";
+        SetButtonIcon(_detectGameDataButton, AurorixIcon.Search);
         _detectGameDataButton.AutoSize = true;
         _detectGameDataButton.Margin = new Padding(4, 3, 0, 0);
         _detectGameDataButton.Click += (_, _) => DetectGameDataFolder();
@@ -52,6 +54,8 @@ public sealed partial class MainForm
         };
         gamesRow.Controls.Add(_gameSelector);
         _scanGamesButton.Text = "Scan For Games";
+        _gameSelector.Name = "GameSelector";
+        SetButtonIcon(_scanGamesButton, AurorixIcon.Search);
         _scanGamesButton.AutoSize = true;
         _scanGamesButton.Margin = new Padding(8, 3, 0, 0);
         _scanGamesButton.Click += async (_, _) => await ScanGamesAsync();
@@ -66,22 +70,18 @@ public sealed partial class MainForm
         var toolsRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
 
         _checkMissingArtworkButton.Text = "Check Missing Artwork";
+        SetButtonIcon(_checkMissingArtworkButton, AurorixIcon.Warning);
         _checkMissingArtworkButton.AutoSize = true;
         _checkMissingArtworkButton.Margin = new Padding(8, 0, 0, 0);
         _checkMissingArtworkButton.Click += (_, _) => CheckMissingArtwork();
         toolsRow.Controls.Add(_checkMissingArtworkButton);
 
         _batchDownloadButton.Text = "Batch Download All Artwork";
+        SetButtonIcon(_batchDownloadButton, AurorixIcon.Download);
         _batchDownloadButton.AutoSize = true;
         _batchDownloadButton.Margin = new Padding(8, 0, 0, 0);
         _batchDownloadButton.Click += async (_, _) => await BatchDownloadAllArtworkAsync();
         toolsRow.Controls.Add(_batchDownloadButton);
-
-        _batchMetadataButton.Text = "Batch Apply Metadata (OG Xbox + Xbox 360)";
-        _batchMetadataButton.AutoSize = true;
-        _batchMetadataButton.Margin = new Padding(8, 0, 0, 0);
-        _batchMetadataButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
-        toolsRow.Controls.Add(_batchMetadataButton);
 
         _toolsStatusLabel.AutoSize = true;
         _toolsStatusLabel.Margin = new Padding(12, 5, 0, 0);
@@ -455,22 +455,109 @@ public sealed partial class MainForm
     }
 
     /// <summary>Display item for the Games dropdown - shows the resolved name, carries the Title ID.</summary>
-    private sealed record GameEntry(string TitleId, string DisplayName)
+    private sealed record GameEntry(string TitleId, string DisplayName) : IGameSelectorEntry
     {
         public override string ToString() => DisplayName;
     }
 
-    private Task ScanGamesAsync()
+    private async Task LoadGameArtworkInBackgroundAsync(string gameData, List<GameEntry> entries, int generation)
+    {
+        // Resolve the local GL asset paths in one background directory pass instead of
+        // rescanning GameData once per title. This keeps large libraries predictable and offline.
+        Dictionary<string, string> iconPaths;
+        try
+        {
+            iconPaths = await Task.Run(() => Directory.GetDirectories(gameData)
+                .Select(path => (Path: path, Name: Path.GetFileName(path)))
+                .Where(item => item.Name is { Length: > 9 } && item.Name[8] == '_' && IsHex8(item.Name[..8]))
+                .GroupBy(item => item.Name![..8], StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key,
+                    group => Path.Combine(group.OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase).First().Path,
+                        $"GL{group.Key}.asset"),
+                    StringComparer.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            return; // The built-in fallback icon remains available for every game.
+        }
+
+        using var throttle = new SemaphoreSlim(4);
+        var loads = entries.Select(async entry =>
+        {
+            await throttle.WaitAsync();
+            try
+            {
+                Bitmap? image = iconPaths.TryGetValue(entry.TitleId, out string? iconPath)
+                    ? await Task.Run(() => LoadLocalGameIcon(iconPath))
+                    : null;
+                if (image is null) return;
+
+                if (IsDisposed || !IsHandleCreated || generation != _gameArtworkLoadGeneration)
+                {
+                    image.Dispose();
+                    return;
+                }
+
+                try
+                {
+                    BeginInvoke((MethodInvoker)(() =>
+                    {
+                        if (IsDisposed || generation != _gameArtworkLoadGeneration)
+                            image.Dispose();
+                        else
+                            _gameSelector.SetGameImage(entry.TitleId, image);
+                    }));
+                }
+                catch (InvalidOperationException)
+                {
+                    image.Dispose();
+                }
+            }
+            catch
+            {
+                // Missing or damaged local artwork uses the dropdown's built-in fallback icon.
+            }
+            finally
+            {
+                throttle.Release();
+            }
+        });
+
+        await Task.WhenAll(loads);
+    }
+
+    private static Bitmap? LoadLocalGameIcon(string iconPath)
+    {
+        if (!File.Exists(iconPath)) return null;
+
+        AssetFile asset = AssetFile.Load(iconPath);
+        using Bitmap? original = asset.GetImage(AssetType.Icon);
+        return original is null ? null : ImageIO.ResizeToFit(original, 32, 32);
+    }
+
+    private int _gameArtworkLoadGeneration;
+
+    private async Task ScanGamesAsync()
     {
         string gameData = _gameDataPathBox.Text.Trim();
         if (string.IsNullOrEmpty(gameData))
         {
             MessageBox.Show(this, "Set a GameData folder first.", "Can't scan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return Task.CompletedTask;
+            return;
         }
 
         _scanGamesButton.Enabled = false;
-        _gameSelector.Items.Clear();
+        _gameArtworkLoadGeneration++;
+        _gameSelector.BeginUpdate();
+        try
+        {
+            _gameSelector.ClearGameImages();
+            _gameSelector.Items.Clear();
+        }
+        finally
+        {
+            _gameSelector.EndUpdate();
+        }
         _gameScanStatusLabel.Text = "Scanning folders...";
 
         try
@@ -478,36 +565,46 @@ public sealed partial class MainForm
             if (!Directory.Exists(gameData))
             {
                 _gameScanStatusLabel.Text = $"GameData folder not found: {gameData}";
-                return Task.CompletedTask;
+                return;
             }
 
-            // Scanning is deliberately local and offline. Do not make the game list depend
-            // on XboxUnity being reachable or responsive.
-            var entries = Directory.GetDirectories(gameData)
+            // Directory enumeration can be slow on USB drives or large libraries, so keep it
+            // off the UI thread. Game discovery remains local and does not require a connection.
+            var entries = await Task.Run(() => Directory.GetDirectories(gameData)
                 .Select(Path.GetFileName)
                 .Where(name => name != null && name.Length > 9 && name[8] == '_' && IsHex8(name[..8]))
                 .Select(name => name![..8])
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(titleId => titleId, StringComparer.OrdinalIgnoreCase)
                 .Select(titleId => new GameEntry(titleId, $"Unknown Title ({titleId})"))
-                .ToList();
+                .ToList());
 
-            foreach (var entry in entries)
-                _gameSelector.Items.Add(entry);
+            _gameSelector.BeginUpdate();
+            try
+            {
+                foreach (var entry in entries)
+                    _gameSelector.Items.Add(entry);
+            }
+            finally
+            {
+                _gameSelector.EndUpdate();
+            }
 
             _gameScanStatusLabel.Text = entries.Count == 0
                 ? "No game folders found (expected TitleId_ContentId names)."
                 : $"{entries.Count} game(s) loaded. Looking up names in the background.";
 
             if (entries.Count > 0)
-                _ = ResolveGameNamesInBackgroundAsync(entries);
-
-            return Task.CompletedTask;
+            {
+                int artworkGeneration = _gameArtworkLoadGeneration;
+                _ = LoadGameArtworkInBackgroundAsync(gameData, entries, artworkGeneration);
+                if (!AppSettings.IsUiTestMode)
+                    _ = ResolveGameNamesInBackgroundAsync(entries);
+            }
         }
         catch (Exception ex)
         {
             _gameScanStatusLabel.Text = FileOperationError.Format(ex, "scan the GameData folder", gameData);
-            return Task.CompletedTask;
         }
         finally
         {

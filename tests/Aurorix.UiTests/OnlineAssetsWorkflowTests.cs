@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using AuroraAssetTool.AssetFormat;
 using FlaUI.Core;
+using Application = FlaUI.Core.Application;
 using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.UIA3;

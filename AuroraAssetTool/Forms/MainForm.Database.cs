@@ -28,7 +28,8 @@ public sealed partial class MainForm
 
         var topRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
 
-        var loadButton = new Button { Name = "LoadContentDatabase", Text = "Load content.db", AutoSize = true };
+                var loadButton = new Button { Name = "LoadContentDatabase", Text = "Load content.db", AutoSize = true };
+        SetButtonIcon(loadButton, AurorixIcon.Database);
         loadButton.Click += (_, _) => LoadContentDatabase();
         topRow.Controls.Add(loadButton);
 
@@ -99,7 +100,8 @@ public sealed partial class MainForm
         layout.Controls.Add(_dbGrid, 0, 2);
 
         var bottomRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        var saveButton = new Button { Name = "SaveDatabaseChanges", Text = "Save Changes", AutoSize = true };
+                var saveButton = new Button { Name = "SaveDatabaseChanges", Text = "Save Changes", AutoSize = true };
+        SetButtonIcon(saveButton, AurorixIcon.Backup);
         saveButton.Click += (_, _) => SaveDatabaseChanges();
         bottomRow.Controls.Add(saveButton);
 

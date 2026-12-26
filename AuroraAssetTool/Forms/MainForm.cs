@@ -12,14 +12,15 @@ public sealed partial class MainForm : Form
     // Shared across all tabs
     private readonly TextBox _gameDataPathBox = new() { Name = "GameDataPath" };
     private readonly TextBox _titleIdBox = new() { Name = "TitleId" };
-    private readonly ComboBox _gameSelector = new();
+    private readonly GameSelectorComboBox _gameSelector = new();
     private readonly Button _scanGamesButton = new();
     private readonly Label _gameScanStatusLabel = new();
     private readonly Button _detectGameDataButton = new();
     private readonly Button _checkMissingArtworkButton = new();
     private readonly Button _batchDownloadButton = new();
-    private readonly Button _batchMetadataButton = new();
     private readonly Label _toolsStatusLabel = new();
+    private readonly Label _metadataStatusLabel = new();
+    private readonly Button _batchMetadataButton = new();
 
     // Settings toggles (Settings menu) - persisted via AppSettings, loaded from Program.cs
     private readonly AppSettings _settings;
@@ -32,6 +33,9 @@ public sealed partial class MainForm : Form
 
     // Top-level menu / tab tracking
     private readonly ThemedTabControl _tabs = new();
+    private readonly ImageList _tabImages = new() { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
+    private readonly ImageList _buttonImages = new() { ImageSize = new Size(24, 24), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
+    private readonly List<Bitmap> _imageListBitmaps = new();
 
     public MainForm(
         AppSettings settings,
@@ -48,6 +52,9 @@ public sealed partial class MainForm : Form
         Text = "Aurorix";
         Width = 950;
         Height = 750;
+        MinimumSize = new Size(860, 640);
+        StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Segoe UI", 9F);
 
         BuildLayout();
         ApplyTheme(); // reflect a loaded Dark Mode setting immediately, not just on toggle
@@ -67,12 +74,13 @@ public sealed partial class MainForm : Form
         // Windows visual styles and ignores BackColor entirely. Turning theming off for just
         // this control is what actually lets BackColor govern that leftover area.
         _tabs.HandleCreated += (_, _) => NativeMethods.SetWindowTheme(_tabs.Handle, "", "");
-        _tabs.TabPages.Add(BuildBoxartTab());
-        _tabs.TabPages.Add(BuildBackgroundTab());
-        _tabs.TabPages.Add(BuildIconBannerTab());
-        _tabs.TabPages.Add(BuildScreenshotsTab());
-        _tabs.TabPages.Add(BuildOnlineAssetsTab());
-        _tabs.TabPages.Add(BuildDatabaseTab());
+        _tabs.ImageList = _tabImages;
+        AddTab(BuildBoxartTab(), AurorixIcon.CoverArt);
+        AddTab(BuildBackgroundTab(), AurorixIcon.Preview);
+        AddTab(BuildIconBannerTab(), AurorixIcon.GameLibrary);
+        AddTab(BuildScreenshotsTab(), AurorixIcon.Screenshot);
+        AddTab(BuildOnlineAssetsTab(), AurorixIcon.Download);
+        AddTab(BuildAdvancedTab(), AurorixIcon.Database);
         root.Controls.Add(_tabs, 0, 1);
 
         // Dock=Fill content is added first, then the Dock=Top menu strip - this order is what
@@ -82,6 +90,29 @@ public sealed partial class MainForm : Form
         var menuStrip = BuildMenuStrip();
         Controls.Add(menuStrip);
         MainMenuStrip = menuStrip;
+    }
+
+    private void AddTab(TabPage page, AurorixIcon icon)
+    {
+        int imageIndex = _tabImages.Images.Count;
+        Bitmap image = AurorixIcons.CreateBitmap(icon, 16);
+        _imageListBitmaps.Add(image);
+        _tabImages.Images.Add(image);
+        page.ImageIndex = imageIndex;
+        _tabs.TabPages.Add(page);
+    }
+
+    private void SetButtonIcon(Button button, AurorixIcon icon)
+    {
+        int imageIndex = _buttonImages.Images.Count;
+        Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
+        _imageListBitmaps.Add(image);
+        _buttonImages.Images.Add(image);
+        button.ImageList = _buttonImages;
+        button.ImageIndex = imageIndex;
+        button.ImageAlign = ContentAlignment.MiddleLeft;
+        button.TextImageRelation = TextImageRelation.ImageBeforeText;
+        button.Padding = new Padding(4, 0, 4, 0);
     }
 
     private MenuStrip BuildMenuStrip()
@@ -445,6 +476,11 @@ public sealed partial class MainForm : Form
             _x360Db.Dispose();
             _originalXbox.Dispose();
             _tooltips.Dispose();
+            _tabImages.Dispose();
+            _buttonImages.Dispose();
+            foreach (Bitmap image in _imageListBitmaps)
+                image.Dispose();
+            _imageListBitmaps.Clear();
             _igdb?.Dispose();
             _dbEditor?.Dispose();
         }
