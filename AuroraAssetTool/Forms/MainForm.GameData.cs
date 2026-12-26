@@ -18,7 +18,8 @@ public sealed partial class MainForm
         row.Controls.Add(new Label { Text = "GameData folder:", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
         _gameDataPathBox.Width = 320;
         row.Controls.Add(_gameDataPathBox);
-        var browseGameData = new Button { Text = "...", AutoSize = true };
+        var browseGameData = new Button { Text = "Browse...", AutoSize = true };
+        SetButtonIcon(browseGameData, AurorixIcon.Folder);
         browseGameData.Click += (_, _) =>
         {
             using var dialog = new FolderBrowserDialog { Description = "Select the Aurora GameData folder" };
@@ -28,6 +29,7 @@ public sealed partial class MainForm
         row.Controls.Add(browseGameData);
 
         _detectGameDataButton.Text = "Auto-detect (USB)";
+        SetButtonIcon(_detectGameDataButton, AurorixIcon.Search);
         _detectGameDataButton.AutoSize = true;
         _detectGameDataButton.Margin = new Padding(4, 3, 0, 0);
         _detectGameDataButton.Click += (_, _) => DetectGameDataFolder();
@@ -52,6 +54,8 @@ public sealed partial class MainForm
         };
         gamesRow.Controls.Add(_gameSelector);
         _scanGamesButton.Text = "Scan For Games";
+        _gameSelector.Name = "GameSelector";
+        SetButtonIcon(_scanGamesButton, AurorixIcon.Search);
         _scanGamesButton.AutoSize = true;
         _scanGamesButton.Margin = new Padding(8, 3, 0, 0);
         _scanGamesButton.Click += async (_, _) => await ScanGamesAsync();
@@ -66,12 +70,14 @@ public sealed partial class MainForm
         var toolsRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
 
         _checkMissingArtworkButton.Text = "Check Missing Artwork";
+        SetButtonIcon(_checkMissingArtworkButton, AurorixIcon.Warning);
         _checkMissingArtworkButton.AutoSize = true;
         _checkMissingArtworkButton.Margin = new Padding(8, 0, 0, 0);
         _checkMissingArtworkButton.Click += (_, _) => CheckMissingArtwork();
         toolsRow.Controls.Add(_checkMissingArtworkButton);
 
         _batchDownloadButton.Text = "Batch Download All Artwork";
+        SetButtonIcon(_batchDownloadButton, AurorixIcon.Download);
         _batchDownloadButton.AutoSize = true;
         _batchDownloadButton.Margin = new Padding(8, 0, 0, 0);
         _batchDownloadButton.Click += async (_, _) => await BatchDownloadAllArtworkAsync();
