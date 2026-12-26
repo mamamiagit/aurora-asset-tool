@@ -55,6 +55,7 @@ public sealed partial class MainForm
             AutoSize = true,
             MinimumSize = new Size(220, 30),
         };
+        SetButtonIcon(applySingleButton, AurorixIcon.Metadata);
         applySingleButton.Click += async (_, _) => await ApplyX360DbMetadataToContentDbAsync();
         singleGameRow.Controls.Add(applySingleButton);
         singleGameGroup.Controls.Add(singleGameRow);
@@ -79,6 +80,7 @@ public sealed partial class MainForm
         _batchMetadataButton.Text = "Batch Apply Metadata";
         _batchMetadataButton.AutoSize = true;
         _batchMetadataButton.MinimumSize = new Size(180, 30);
+        SetButtonIcon(_batchMetadataButton, AurorixIcon.BatchEdit);
         _batchMetadataButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
         batchRow.Controls.Add(_batchMetadataButton);
         batchGroup.Controls.Add(batchRow);
