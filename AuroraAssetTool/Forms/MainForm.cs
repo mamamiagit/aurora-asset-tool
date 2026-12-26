@@ -20,6 +20,7 @@ public sealed partial class MainForm : Form
     private readonly Button _batchDownloadButton = new();
     private readonly Label _toolsStatusLabel = new();
     private readonly Label _metadataStatusLabel = new();
+    private readonly Button _batchMetadataButton = new();
 
     // Settings toggles (Settings menu) - persisted via AppSettings, loaded from Program.cs
     private readonly AppSettings _settings;
