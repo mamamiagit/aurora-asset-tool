@@ -598,7 +598,8 @@ public sealed partial class MainForm
             {
                 int artworkGeneration = _gameArtworkLoadGeneration;
                 _ = LoadGameArtworkInBackgroundAsync(gameData, entries, artworkGeneration);
-                _ = ResolveGameNamesInBackgroundAsync(entries);
+                if (!AppSettings.IsUiTestMode)
+                    _ = ResolveGameNamesInBackgroundAsync(entries);
             }
         }
         catch (Exception ex)
