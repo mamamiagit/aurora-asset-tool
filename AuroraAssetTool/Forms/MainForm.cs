@@ -35,6 +35,7 @@ public sealed partial class MainForm : Form
     private readonly ThemedTabControl _tabs = new();
     private readonly ImageList _tabImages = new() { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
     private readonly ImageList _buttonImages = new() { ImageSize = new Size(24, 24), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
+    private readonly List<Bitmap> _imageListBitmaps = new();
 
     public MainForm(
         AppSettings settings,
@@ -94,7 +95,8 @@ public sealed partial class MainForm : Form
     private void AddTab(TabPage page, AurorixIcon icon)
     {
         int imageIndex = _tabImages.Images.Count;
-        using Bitmap image = AurorixIcons.CreateBitmap(icon, 16);
+        Bitmap image = AurorixIcons.CreateBitmap(icon, 16);
+        _imageListBitmaps.Add(image);
         _tabImages.Images.Add(image);
         page.ImageIndex = imageIndex;
         _tabs.TabPages.Add(page);
@@ -103,7 +105,8 @@ public sealed partial class MainForm : Form
     private void SetButtonIcon(Button button, AurorixIcon icon)
     {
         int imageIndex = _buttonImages.Images.Count;
-        using Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
+        Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
+        _imageListBitmaps.Add(image);
         _buttonImages.Images.Add(image);
         button.ImageList = _buttonImages;
         button.ImageIndex = imageIndex;
@@ -475,6 +478,9 @@ public sealed partial class MainForm : Form
             _tooltips.Dispose();
             _tabImages.Dispose();
             _buttonImages.Dispose();
+            foreach (Bitmap image in _imageListBitmaps)
+                image.Dispose();
+            _imageListBitmaps.Clear();
             _igdb?.Dispose();
             _dbEditor?.Dispose();
         }
