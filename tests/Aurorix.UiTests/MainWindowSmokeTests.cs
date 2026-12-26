@@ -73,7 +73,9 @@ public sealed class MainWindowSmokeTests
                 "Icon/Banner",
                 "Screenshots",
                 "Online Assets",
+                "Advanced",
                 "Database",
+                "Metadata",
             };
 
             foreach (string tab in expectedTabs)
@@ -88,6 +90,12 @@ public sealed class MainWindowSmokeTests
             };
 
             foreach (string controlName in expectedControls)
+            {
+                var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
+                Assert.NotNull(control);
+            }
+
+            foreach (string controlName in new[] { "Apply Metadata to Selected Game", "Batch Apply Metadata" })
             {
                 var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
                 Assert.NotNull(control);
