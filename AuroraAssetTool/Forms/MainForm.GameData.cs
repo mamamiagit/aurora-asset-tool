@@ -77,12 +77,6 @@ public sealed partial class MainForm
         _batchDownloadButton.Click += async (_, _) => await BatchDownloadAllArtworkAsync();
         toolsRow.Controls.Add(_batchDownloadButton);
 
-        _batchMetadataButton.Text = "Batch Apply Metadata (OG Xbox + Xbox 360)";
-        _batchMetadataButton.AutoSize = true;
-        _batchMetadataButton.Margin = new Padding(8, 0, 0, 0);
-        _batchMetadataButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
-        toolsRow.Controls.Add(_batchMetadataButton);
-
         _toolsStatusLabel.AutoSize = true;
         _toolsStatusLabel.Margin = new Padding(12, 5, 0, 0);
         toolsRow.Controls.Add(_toolsStatusLabel);
