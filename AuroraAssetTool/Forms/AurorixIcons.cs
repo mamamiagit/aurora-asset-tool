@@ -93,6 +93,7 @@ public static class AurorixIcons
         using var white = new SolidBrush(Color.White);
         using var darkBlue = new SolidBrush(Color.FromArgb(34, 66, 104));
         using var line = new Pen(Color.FromArgb(91, 104, 118), 1f);
+        using var whitePen = new Pen(Color.White, 1f);
         using var whiteHeavyPen = new Pen(Color.White, 3f);
         using var greenHeavyPen = new Pen(Color.FromArgb(93, 190, 86), 3f);
         using var greenActionPen = new Pen(Color.FromArgb(49, 142, 73), 3f);
@@ -109,7 +110,7 @@ public static class AurorixIcons
                 g.FillRectangle(shadow, 5, 8, 22, 19);
                 g.FillRectangle(blue, 4, 6, 20, 18); g.DrawRectangle(outline, 4, 6, 20, 18);
                 g.FillRectangle(gold, 7, 3, 7, 4); g.DrawRectangle(outline, 7, 3, 7, 4);
-                g.DrawLine(white, 7, 10, 21, 10); g.DrawLine(line, 7, 14, 18, 14); g.DrawLine(line, 7, 18, 16, 18);
+                g.DrawLine(whitePen, 7, 10, 21, 10); g.DrawLine(line, 7, 14, 18, 14); g.DrawLine(line, 7, 18, 16, 18);
                 break;
             case AurorixIcon.Database:
                 g.FillEllipse(gold, 5, 4, 22, 8); g.FillRectangle(gold, 5, 8, 22, 16);
@@ -119,7 +120,7 @@ public static class AurorixIcons
                 break;
             case AurorixIcon.Folder:
                 g.FillRectangle(gold, 3, 10, 26, 17); g.FillRectangle(gold, 5, 6, 10, 6);
-                g.DrawRectangle(outline, 3, 10, 26, 17); g.DrawLine(white, 5, 12, 25, 12);
+                g.DrawRectangle(outline, 3, 10, 26, 17); g.DrawLine(whitePen, 5, 12, 25, 12);
                 break;
             case AurorixIcon.Settings:
                 g.FillEllipse(blue, 6, 6, 20, 20); g.DrawEllipse(outline, 6, 6, 20, 20);
@@ -145,7 +146,7 @@ public static class AurorixIcons
                 g.FillRectangle(blue, 5, 3, 22, 26); g.DrawRectangle(outline, 5, 3, 22, 26);
                 g.FillRectangle(gold, 8, 6, 16, 12); g.DrawRectangle(outline, 8, 6, 16, 12);
                 g.FillEllipse(red, 17, 8, 4, 4); g.FillPolygon(green, new[] { new Point(9,17), new Point(14,11), new Point(20,17) });
-                g.DrawLine(white, 9, 23, 23, 23); g.DrawLine(white, 9, 26, 19, 26);
+                g.DrawLine(whitePen, 9, 23, 23, 23); g.DrawLine(whitePen, 9, 26, 19, 26);
                 break;
             case AurorixIcon.Screenshot:
                 g.FillRectangle(paper, 3, 5, 26, 21); g.DrawRectangle(outline, 3, 5, 26, 21);
