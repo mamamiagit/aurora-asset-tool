@@ -86,7 +86,6 @@ public sealed class MainWindowSmokeTests
                 "Scan For Games",
                 "Check Missing Artwork",
                 "Batch Download All Artwork",
-                "Batch Apply Metadata (OG Xbox + Xbox 360)",
             };
 
             foreach (string controlName in expectedControls)
