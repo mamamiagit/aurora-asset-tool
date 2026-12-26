@@ -456,16 +456,24 @@ public sealed partial class MainForm
 
     private async Task LoadGameArtworkInBackgroundAsync(string gameData, List<GameEntry> entries, int generation)
     {
-        // Resolve the local GL asset paths in one directory pass instead of rescanning GameData
-        // once per title. This keeps large libraries predictable and entirely offline.
-        Dictionary<string, string> iconPaths = Directory.GetDirectories(gameData)
-            .Select(path => (Path: path, Name: Path.GetFileName(path)))
-            .Where(item => item.Name is { Length: > 9 } && item.Name[8] == '_' && IsHex8(item.Name[..8]))
-            .GroupBy(item => item.Name![..8], StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key,
-                group => Path.Combine(group.OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase).First().Path,
-                    $"GL{group.Key}.asset"),
-                StringComparer.OrdinalIgnoreCase);
+        // Resolve the local GL asset paths in one background directory pass instead of
+        // rescanning GameData once per title. This keeps large libraries predictable and offline.
+        Dictionary<string, string> iconPaths;
+        try
+        {
+            iconPaths = await Task.Run(() => Directory.GetDirectories(gameData)
+                .Select(path => (Path: path, Name: Path.GetFileName(path)))
+                .Where(item => item.Name is { Length: > 9 } && item.Name[8] == '_' && IsHex8(item.Name[..8]))
+                .GroupBy(item => item.Name![..8], StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key,
+                    group => Path.Combine(group.OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase).First().Path,
+                        $"GL{group.Key}.asset"),
+                    StringComparer.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            return; // The built-in fallback icon remains available for every game.
+        }
 
         using var throttle = new SemaphoreSlim(4);
         var loads = entries.Select(async entry =>
@@ -523,13 +531,13 @@ public sealed partial class MainForm
 
     private int _gameArtworkLoadGeneration;
 
-    private Task ScanGamesAsync()
+    private async Task ScanGamesAsync()
     {
         string gameData = _gameDataPathBox.Text.Trim();
         if (string.IsNullOrEmpty(gameData))
         {
             MessageBox.Show(this, "Set a GameData folder first.", "Can't scan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return Task.CompletedTask;
+            return;
         }
 
         _scanGamesButton.Enabled = false;
@@ -551,22 +559,30 @@ public sealed partial class MainForm
             if (!Directory.Exists(gameData))
             {
                 _gameScanStatusLabel.Text = $"GameData folder not found: {gameData}";
-                return Task.CompletedTask;
+                return;
             }
 
-            // Scanning is deliberately local and offline. Do not make the game list depend
-            // on XboxUnity being reachable or responsive.
-            var entries = Directory.GetDirectories(gameData)
+            // Directory enumeration can be slow on USB drives or large libraries, so keep it
+            // off the UI thread. Game discovery remains local and does not require a connection.
+            var entries = await Task.Run(() => Directory.GetDirectories(gameData)
                 .Select(Path.GetFileName)
                 .Where(name => name != null && name.Length > 9 && name[8] == '_' && IsHex8(name[..8]))
                 .Select(name => name![..8])
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(titleId => titleId, StringComparer.OrdinalIgnoreCase)
                 .Select(titleId => new GameEntry(titleId, $"Unknown Title ({titleId})"))
-                .ToList();
+                .ToList());
 
-            foreach (var entry in entries)
-                _gameSelector.Items.Add(entry);
+            _gameSelector.BeginUpdate();
+            try
+            {
+                foreach (var entry in entries)
+                    _gameSelector.Items.Add(entry);
+            }
+            finally
+            {
+                _gameSelector.EndUpdate();
+            }
 
             _gameScanStatusLabel.Text = entries.Count == 0
                 ? "No game folders found (expected TitleId_ContentId names)."
@@ -578,13 +594,10 @@ public sealed partial class MainForm
                 _ = LoadGameArtworkInBackgroundAsync(gameData, entries, artworkGeneration);
                 _ = ResolveGameNamesInBackgroundAsync(entries);
             }
-
-            return Task.CompletedTask;
         }
         catch (Exception ex)
         {
             _gameScanStatusLabel.Text = FileOperationError.Format(ex, "scan the GameData folder", gameData);
-            return Task.CompletedTask;
         }
         finally
         {
