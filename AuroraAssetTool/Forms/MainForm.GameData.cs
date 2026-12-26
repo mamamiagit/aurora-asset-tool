@@ -454,6 +454,68 @@ public sealed partial class MainForm
         public override string ToString() => DisplayName;
     }
 
+    private async Task LoadGameArtworkInBackgroundAsync(string gameData, List<GameEntry> entries, int generation)
+    {
+        using var throttle = new SemaphoreSlim(4);
+        var loads = entries.Select(async entry =>
+        {
+            await throttle.WaitAsync();
+            try
+            {
+                Bitmap? image = await Task.Run(() => LoadLocalGameIcon(gameData, entry.TitleId));
+                if (image is null) return;
+
+                if (IsDisposed || !IsHandleCreated || generation != _gameArtworkLoadGeneration)
+                {
+                    image.Dispose();
+                    return;
+                }
+
+                try
+                {
+                    BeginInvoke((MethodInvoker)(() =>
+                    {
+                        if (IsDisposed || generation != _gameArtworkLoadGeneration)
+                            image.Dispose();
+                        else
+                            _gameSelector.SetGameImage(entry.TitleId, image);
+                    }));
+                }
+                catch (InvalidOperationException)
+                {
+                    image.Dispose();
+                }
+            }
+            catch
+            {
+                // Missing or damaged local artwork uses the dropdown's built-in fallback icon.
+            }
+            finally
+            {
+                throttle.Release();
+            }
+        });
+
+        await Task.WhenAll(loads);
+    }
+
+    private static Bitmap? LoadLocalGameIcon(string gameData, string titleId)
+    {
+        string? folder = Directory.GetDirectories(gameData, $"{titleId}_*")
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault();
+        if (folder is null) return null;
+
+        string iconPath = Path.Combine(folder, $"GL{titleId}.asset");
+        if (!File.Exists(iconPath)) return null;
+
+        using var asset = AssetFile.Load(iconPath);
+        using Bitmap? original = asset.GetImage(AssetType.Icon);
+        return original is null ? null : ImageIO.ResizeToFit(original, 28, 28);
+    }
+
+    private int _gameArtworkLoadGeneration;
+
     private Task ScanGamesAsync()
     {
         string gameData = _gameDataPathBox.Text.Trim();
@@ -464,7 +526,17 @@ public sealed partial class MainForm
         }
 
         _scanGamesButton.Enabled = false;
-        _gameSelector.Items.Clear();
+        _gameArtworkLoadGeneration++;
+        _gameSelector.BeginUpdate();
+        try
+        {
+            _gameSelector.ClearGameImages();
+            _gameSelector.Items.Clear();
+        }
+        finally
+        {
+            _gameSelector.EndUpdate();
+        }
         _gameScanStatusLabel.Text = "Scanning folders...";
 
         try
@@ -494,7 +566,11 @@ public sealed partial class MainForm
                 : $"{entries.Count} game(s) loaded. Looking up names in the background.";
 
             if (entries.Count > 0)
+            {
+                int artworkGeneration = _gameArtworkLoadGeneration;
+                _ = LoadGameArtworkInBackgroundAsync(gameData, entries, artworkGeneration);
                 _ = ResolveGameNamesInBackgroundAsync(entries);
+            }
 
             return Task.CompletedTask;
         }
