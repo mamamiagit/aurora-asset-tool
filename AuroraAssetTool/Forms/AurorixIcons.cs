@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Windows.Forms;
 
 namespace AuroraAssetTool.Forms;
 
@@ -162,7 +163,7 @@ public static class AurorixIcons
             case AurorixIcon.Search:
                 g.FillEllipse(blue, 4, 3, 18, 18); g.DrawEllipse(outline, 4, 3, 18, 18);
                 g.DrawLine(darkHeavyPen, 19, 19, 28, 28);
-                g.DrawLine(new Pen(Color.White, 1), 8, 7, 16, 7);
+                g.DrawLine(line, 8, 7, 16, 7);
                 break;
             case AurorixIcon.Download:
                 g.DrawLine(downloadPen, 16, 3, 16, 21);
