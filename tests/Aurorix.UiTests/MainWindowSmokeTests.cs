@@ -74,8 +74,6 @@ public sealed class MainWindowSmokeTests
                 "Screenshots",
                 "Online Assets",
                 "Advanced",
-                "Database",
-                "Metadata",
             };
 
             foreach (string tab in expectedTabs)
@@ -94,7 +92,33 @@ public sealed class MainWindowSmokeTests
                 Assert.NotNull(control);
             }
 
+            var advancedTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Advanced").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(advancedTab);
+            advancedTab!.Click();
+
+            var databaseTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Database").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(databaseTab);
+            databaseTab!.Click();
+            Assert.NotNull(window.FindFirstDescendant(cf => cf.ByAutomationId("LoadContentDatabase")));
+
+            var metadataTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Metadata").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(metadataTab);
+            metadataTab!.Click();
+
             foreach (string controlName in new[] { "Apply Metadata to Selected Game", "Batch Apply Metadata" })
+            {
+                var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
+                Assert.NotNull(control);
+            }
+
+            var onlineAssetsTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Online Assets").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(onlineAssetsTab);
+            onlineAssetsTab!.Click();
+            foreach (string controlName in new[] { "Search Covers", "Get Background, Icon + Banner", "Get Screenshots" })
             {
                 var control = window.FindFirstDescendant(cf => cf.ByName(controlName));
                 Assert.NotNull(control);
