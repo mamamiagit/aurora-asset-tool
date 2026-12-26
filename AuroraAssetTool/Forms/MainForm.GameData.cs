@@ -449,20 +449,33 @@ public sealed partial class MainForm
     }
 
     /// <summary>Display item for the Games dropdown - shows the resolved name, carries the Title ID.</summary>
-    private sealed record GameEntry(string TitleId, string DisplayName)
+    private sealed record GameEntry(string TitleId, string DisplayName) : IGameSelectorEntry
     {
         public override string ToString() => DisplayName;
     }
 
     private async Task LoadGameArtworkInBackgroundAsync(string gameData, List<GameEntry> entries, int generation)
     {
+        // Resolve the local GL asset paths in one directory pass instead of rescanning GameData
+        // once per title. This keeps large libraries predictable and entirely offline.
+        Dictionary<string, string> iconPaths = Directory.GetDirectories(gameData)
+            .Select(path => (Path: path, Name: Path.GetFileName(path)))
+            .Where(item => item.Name is { Length: > 9 } && item.Name[8] == '_' && IsHex8(item.Name[..8]))
+            .GroupBy(item => item.Name![..8], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key,
+                group => Path.Combine(group.OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase).First().Path,
+                    $"GL{group.Key}.asset"),
+                StringComparer.OrdinalIgnoreCase);
+
         using var throttle = new SemaphoreSlim(4);
         var loads = entries.Select(async entry =>
         {
             await throttle.WaitAsync();
             try
             {
-                Bitmap? image = await Task.Run(() => LoadLocalGameIcon(gameData, entry.TitleId));
+                Bitmap? image = iconPaths.TryGetValue(entry.TitleId, out string? iconPath)
+                    ? await Task.Run(() => LoadLocalGameIcon(iconPath))
+                    : null;
                 if (image is null) return;
 
                 if (IsDisposed || !IsHandleCreated || generation != _gameArtworkLoadGeneration)
@@ -499,17 +512,11 @@ public sealed partial class MainForm
         await Task.WhenAll(loads);
     }
 
-    private static Bitmap? LoadLocalGameIcon(string gameData, string titleId)
+    private static Bitmap? LoadLocalGameIcon(string iconPath)
     {
-        string? folder = Directory.GetDirectories(gameData, $"{titleId}_*")
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-            .FirstOrDefault();
-        if (folder is null) return null;
-
-        string iconPath = Path.Combine(folder, $"GL{titleId}.asset");
         if (!File.Exists(iconPath)) return null;
 
-        using var asset = AssetFile.Load(iconPath);
+        AssetFile asset = AssetFile.Load(iconPath);
         using Bitmap? original = asset.GetImage(AssetType.Icon);
         return original is null ? null : ImageIO.ResizeToFit(original, 28, 28);
     }
