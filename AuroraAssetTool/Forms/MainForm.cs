@@ -93,21 +93,23 @@ public sealed partial class MainForm : Form
 
     private void AddTab(TabPage page, AurorixIcon icon)
     {
-        page.ImageIndex = _tabImages.Images.Count;
+        int imageIndex = _tabImages.Images.Count;
         using Bitmap image = AurorixIcons.CreateBitmap(icon, 16);
         _tabImages.Images.Add(image);
+        page.ImageIndex = imageIndex;
         _tabs.TabPages.Add(page);
     }
 
     private void SetButtonIcon(Button button, AurorixIcon icon)
     {
+        int imageIndex = _buttonImages.Images.Count;
+        using Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
+        _buttonImages.Images.Add(image);
         button.ImageList = _buttonImages;
-        button.ImageIndex = _buttonImages.Images.Count;
+        button.ImageIndex = imageIndex;
         button.ImageAlign = ContentAlignment.MiddleLeft;
         button.TextImageRelation = TextImageRelation.ImageBeforeText;
         button.Padding = new Padding(4, 0, 4, 0);
-        using Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
-        _buttonImages.Images.Add(image);
     }
 
     private MenuStrip BuildMenuStrip()
