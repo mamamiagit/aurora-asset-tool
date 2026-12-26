@@ -40,7 +40,7 @@ public static class AurorixIcons
 
     public static Bitmap CreateContactSheet()
     {
-        const int columns = 6, cellWidth = 112, cellHeight = 76, margin = 12;
+        const int columns = 6, cellWidth = 150, cellHeight = 78, margin = 12;
         int rows = (All.Count + columns - 1) / columns;
         var sheet = new Bitmap(columns * cellWidth + margin * 2, rows * cellHeight + margin * 2, PixelFormat.Format32bppArgb);
         using Graphics g = Graphics.FromImage(sheet);
@@ -57,12 +57,17 @@ public static class AurorixIcons
             using var border = new Pen(Color.FromArgb(190, 197, 205));
             g.FillRectangle(panel, x, y, cellWidth - 6, cellHeight - 6);
             g.DrawRectangle(border, x, y, cellWidth - 6, cellHeight - 6);
-            using Bitmap icon = CreateBitmap(All[i], 32);
-            g.DrawImageUnscaled(icon, x + 10, y + 9);
-            string label = LabelFor(All[i]);
-            TextRenderer.DrawText(g, label, labelFont, new Rectangle(x + 48, y + 8, 58, 34),
+
+            using Bitmap small = CreateBitmap(All[i], 16);
+            using Bitmap medium = CreateBitmap(All[i], 24);
+            using Bitmap large = CreateBitmap(All[i], 32);
+            g.DrawImageUnscaled(small, x + 8, y + 27);
+            g.DrawImageUnscaled(medium, x + 30, y + 23);
+            g.DrawImageUnscaled(large, x + 60, y + 19);
+
+            TextRenderer.DrawText(g, LabelFor(All[i]), labelFont, new Rectangle(x + 98, y + 11, 46, 43),
                 Color.FromArgb(35, 43, 53), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
-            TextRenderer.DrawText(g, "16 / 24 / 32 px", detailFont, new Rectangle(x + 10, y + 48, 96, 16),
+            TextRenderer.DrawText(g, "16 24 32", detailFont, new Rectangle(x + 8, y + 58, 80, 12),
                 Color.FromArgb(105, 112, 122), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         }
         return sheet;
