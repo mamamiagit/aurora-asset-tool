@@ -73,6 +73,11 @@ public sealed class DatabaseWorkflowTests
             gameDataInput!.Patterns.Value.Pattern.SetValue(gameData);
             titleIdInput!.Patterns.Value.Pattern.SetValue("12345678");
 
+            var advancedTab = window.FindFirstDescendant(cf =>
+                cf.ByName("Advanced").And(cf.ByControlType(ControlType.TabItem)));
+            Assert.NotNull(advancedTab);
+            advancedTab!.Click();
+
             var databaseTab = window.FindFirstDescendant(cf =>
                 cf.ByName("Database").And(cf.ByControlType(ControlType.TabItem)));
             Assert.NotNull(databaseTab);
