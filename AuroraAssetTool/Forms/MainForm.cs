@@ -18,8 +18,8 @@ public sealed partial class MainForm : Form
     private readonly Button _detectGameDataButton = new();
     private readonly Button _checkMissingArtworkButton = new();
     private readonly Button _batchDownloadButton = new();
-    private readonly Button _batchMetadataButton = new();
     private readonly Label _toolsStatusLabel = new();
+    private readonly Label _metadataStatusLabel = new();
 
     // Settings toggles (Settings menu) - persisted via AppSettings, loaded from Program.cs
     private readonly AppSettings _settings;
@@ -48,6 +48,9 @@ public sealed partial class MainForm : Form
         Text = "Aurorix";
         Width = 950;
         Height = 750;
+        MinimumSize = new Size(860, 640);
+        StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Segoe UI", 9F);
 
         BuildLayout();
         ApplyTheme(); // reflect a loaded Dark Mode setting immediately, not just on toggle
@@ -72,7 +75,7 @@ public sealed partial class MainForm : Form
         _tabs.TabPages.Add(BuildIconBannerTab());
         _tabs.TabPages.Add(BuildScreenshotsTab());
         _tabs.TabPages.Add(BuildOnlineAssetsTab());
-        _tabs.TabPages.Add(BuildDatabaseTab());
+        _tabs.TabPages.Add(BuildAdvancedTab());
         root.Controls.Add(_tabs, 0, 1);
 
         // Dock=Fill content is added first, then the Dock=Top menu strip - this order is what
