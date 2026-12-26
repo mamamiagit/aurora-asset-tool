@@ -33,6 +33,8 @@ public sealed partial class MainForm : Form
 
     // Top-level menu / tab tracking
     private readonly ThemedTabControl _tabs = new();
+    private readonly ImageList _tabImages = new() { ImageSize = new Size(16, 16), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
+    private readonly ImageList _buttonImages = new() { ImageSize = new Size(24, 24), ColorDepth = ColorDepth.Depth32Bit, TransparentColor = Color.Transparent };
 
     public MainForm(
         AppSettings settings,
@@ -71,12 +73,13 @@ public sealed partial class MainForm : Form
         // Windows visual styles and ignores BackColor entirely. Turning theming off for just
         // this control is what actually lets BackColor govern that leftover area.
         _tabs.HandleCreated += (_, _) => NativeMethods.SetWindowTheme(_tabs.Handle, "", "");
-        _tabs.TabPages.Add(BuildBoxartTab());
-        _tabs.TabPages.Add(BuildBackgroundTab());
-        _tabs.TabPages.Add(BuildIconBannerTab());
-        _tabs.TabPages.Add(BuildScreenshotsTab());
-        _tabs.TabPages.Add(BuildOnlineAssetsTab());
-        _tabs.TabPages.Add(BuildAdvancedTab());
+        _tabs.ImageList = _tabImages;
+        AddTab(BuildBoxartTab(), AurorixIcon.CoverArt);
+        AddTab(BuildBackgroundTab(), AurorixIcon.Preview);
+        AddTab(BuildIconBannerTab(), AurorixIcon.GameLibrary);
+        AddTab(BuildScreenshotsTab(), AurorixIcon.Screenshot);
+        AddTab(BuildOnlineAssetsTab(), AurorixIcon.Download);
+        AddTab(BuildAdvancedTab(), AurorixIcon.Database);
         root.Controls.Add(_tabs, 0, 1);
 
         // Dock=Fill content is added first, then the Dock=Top menu strip - this order is what
@@ -86,6 +89,25 @@ public sealed partial class MainForm : Form
         var menuStrip = BuildMenuStrip();
         Controls.Add(menuStrip);
         MainMenuStrip = menuStrip;
+    }
+
+    private void AddTab(TabPage page, AurorixIcon icon)
+    {
+        page.ImageIndex = _tabImages.Images.Count;
+        using Bitmap image = AurorixIcons.CreateBitmap(icon, 16);
+        _tabImages.Images.Add(image);
+        _tabs.TabPages.Add(page);
+    }
+
+    private void SetButtonIcon(Button button, AurorixIcon icon)
+    {
+        button.ImageList = _buttonImages;
+        button.ImageIndex = _buttonImages.Images.Count;
+        button.ImageAlign = ContentAlignment.MiddleLeft;
+        button.TextImageRelation = TextImageRelation.ImageBeforeText;
+        button.Padding = new Padding(4, 0, 4, 0);
+        using Bitmap image = AurorixIcons.CreateBitmap(icon, 24);
+        _buttonImages.Images.Add(image);
     }
 
     private MenuStrip BuildMenuStrip()
@@ -449,6 +471,8 @@ public sealed partial class MainForm : Form
             _x360Db.Dispose();
             _originalXbox.Dispose();
             _tooltips.Dispose();
+            _tabImages.Dispose();
+            _buttonImages.Dispose();
             _igdb?.Dispose();
             _dbEditor?.Dispose();
         }
