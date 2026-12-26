@@ -1,0 +1,102 @@
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace AuroraAssetTool.Forms;
+
+public sealed partial class MainForm
+{
+    private TabPage BuildAdvancedTab()
+    {
+        var page = new TabPage("Advanced");
+        var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(10, 4) };
+
+        tabs.TabPages.Add(BuildDatabaseTab());
+
+        var metadataPage = new TabPage("Metadata");
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 4,
+            Padding = new Padding(12),
+        };
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var description = new Label
+        {
+            AutoSize = true,
+            Text = "Use the selected Title ID to update content.db. Both workflows show a preview and ask before writing changes.",
+            Margin = new Padding(0, 0, 0, 12),
+        };
+        layout.Controls.Add(description, 0, 0);
+
+        var singleGameGroup = new GroupBox
+        {
+            Text = "Single-game metadata",
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            Padding = new Padding(10),
+            Margin = new Padding(0, 0, 0, 10),
+        };
+        var singleGameRow = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            WrapContents = false,
+            Padding = new Padding(4),
+        };
+        var applySingleButton = new Button
+        {
+            Name = "ApplyMetadataToSelectedGame",
+            Text = "Apply Metadata to Selected Game",
+            AutoSize = true,
+            MinimumSize = new Size(220, 30),
+        };
+        applySingleButton.Click += async (_, _) => await ApplyX360DbMetadataToContentDbAsync();
+        singleGameRow.Controls.Add(applySingleButton);
+        singleGameGroup.Controls.Add(singleGameRow);
+        layout.Controls.Add(singleGameGroup, 0, 1);
+
+        var batchGroup = new GroupBox
+        {
+            Text = "Batch metadata",
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            Padding = new Padding(10),
+            Margin = new Padding(0, 0, 0, 10),
+        };
+        var batchRow = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            WrapContents = false,
+            Padding = new Padding(4),
+        };
+        var batchButton = new Button
+        {
+            Name = "BatchApplyMetadata",
+            Text = "Batch Apply Metadata",
+            AutoSize = true,
+            MinimumSize = new Size(180, 30),
+        };
+        batchButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
+        batchRow.Controls.Add(batchButton);
+        batchGroup.Controls.Add(batchRow);
+        layout.Controls.Add(batchGroup, 0, 2);
+
+        _metadataStatusLabel.Name = "MetadataStatus";
+        _metadataStatusLabel.AutoSize = true;
+        _metadataStatusLabel.Dock = DockStyle.Fill;
+        _metadataStatusLabel.Margin = new Padding(0, 10, 0, 0);
+        _metadataStatusLabel.Text = "Select a game in the GameData header, then choose a metadata workflow.";
+        layout.Controls.Add(_metadataStatusLabel, 0, 3);
+
+        metadataPage.Controls.Add(layout);
+        tabs.TabPages.Add(metadataPage);
+        page.Controls.Add(tabs);
+        return page;
+    }
+}
