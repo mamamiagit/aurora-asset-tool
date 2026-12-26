@@ -1,0 +1,138 @@
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace AuroraAssetTool.Forms;
+
+internal interface IGameSelectorEntry
+{
+    string TitleId { get; }
+    string DisplayName { get; }
+}
+
+/// <summary>
+/// Owner-drawn native WinForms game selector. Artwork is supplied from local Aurora GameData
+/// assets and owned by this control until replaced or disposed.
+/// </summary>
+internal sealed class GameSelectorComboBox : ComboBox
+{
+    private readonly Dictionary<string, Bitmap> _images = new(StringComparer.OrdinalIgnoreCase);
+
+    public GameSelectorComboBox()
+    {
+        DrawMode = DrawMode.OwnerDrawFixed;
+        DropDownStyle = ComboBoxStyle.DropDownList;
+        ItemHeight = 34;
+        DropDownHeight = 420;
+        IntegralHeight = false;
+        DrawItem += DrawGameItem;
+    }
+
+    public void SetGameImage(string titleId, Bitmap image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (_images.Remove(titleId, out Bitmap? previous))
+            previous.Dispose();
+
+        _images[titleId] = image;
+        Invalidate();
+    }
+
+    public void ClearGameImages()
+    {
+        foreach (Bitmap image in _images.Values)
+            image.Dispose();
+        _images.Clear();
+        Invalidate();
+    }
+
+    private void DrawGameItem(object? sender, DrawItemEventArgs e)
+    {
+        e.DrawBackground();
+        if (e.Index < 0 || e.Index >= Items.Count)
+        {
+            e.DrawFocusRectangle();
+            return;
+        }
+
+        object item = Items[e.Index]!;
+        string title = item is IGameSelectorEntry entry ? entry.DisplayName : item.ToString() ?? "";
+        string titleId = item is IGameSelectorEntry game ? game.TitleId : "";
+        var imageBounds = new Rectangle(e.Bounds.Left + 4, e.Bounds.Top + (e.Bounds.Height - 28) / 2, 28, 28);
+
+        if (_images.TryGetValue(titleId, out Bitmap? image))
+        {
+            e.Graphics.DrawImage(image, imageBounds);
+        }
+        else
+        {
+            DrawFallbackIcon(e.Graphics, imageBounds);
+        }
+
+        var textBounds = new Rectangle(imageBounds.Right + 8, e.Bounds.Top, Math.Max(0, e.Bounds.Width - 44), e.Bounds.Height);
+        TextRenderer.DrawText(
+            e.Graphics,
+            title,
+            Font,
+            textBounds,
+            e.ForeColor,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+        e.DrawFocusRectangle();
+    }
+
+    private static void DrawFallbackIcon(Graphics graphics, Rectangle bounds)
+    {
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        int inset = Math.Max(2, bounds.Width / 8);
+        var body = new Rectangle(bounds.Left + inset, bounds.Top + bounds.Height / 3, bounds.Width - inset * 2, bounds.Height / 2);
+        using var outline = new Pen(Color.FromArgb(55, 62, 72), 1.4f);
+        using var shell = new SolidBrush(Color.FromArgb(205, 214, 224));
+        using var highlight = new Pen(Color.White, 1f);
+        using var dark = new SolidBrush(Color.FromArgb(65, 78, 94));
+        using var accent = new SolidBrush(Color.FromArgb(190, 55, 48));
+
+        graphics.FillRoundedRectangle(shell, body, 5);
+        graphics.DrawRoundedRectangle(outline, body, 5);
+        graphics.DrawLine(highlight, body.Left + 3, body.Top + 2, body.Right - 3, body.Top + 2);
+        graphics.FillRectangle(dark, body.Left + 4, body.Top + body.Height / 2 - 1, 7, 2);
+        graphics.FillRectangle(dark, body.Left + 6, body.Top + body.Height / 2 - 4, 2, 8);
+        graphics.FillEllipse(accent, body.Right - 9, body.Top + 5, 4, 4);
+        graphics.FillEllipse(dark, body.Right - 15, body.Top + 9, 3, 3);
+        graphics.SmoothingMode = SmoothingMode.None;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            ClearGameImages();
+        base.Dispose(disposing);
+    }
+}
+
+internal static class GameSelectorGraphicsExtensions
+{
+    public static void FillRoundedRectangle(this Graphics graphics, Brush brush, Rectangle bounds, int radius)
+    {
+        using var path = RoundedRectangle(bounds, radius);
+        graphics.FillPath(brush, path);
+    }
+
+    public static void DrawRoundedRectangle(this Graphics graphics, Pen pen, Rectangle bounds, int radius)
+    {
+        using var path = RoundedRectangle(bounds, radius);
+        graphics.DrawPath(pen, path);
+    }
+
+    private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+    {
+        int diameter = radius * 2;
+        var path = new GraphicsPath();
+        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+}
