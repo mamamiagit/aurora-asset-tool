@@ -75,15 +75,12 @@ public sealed partial class MainForm
             WrapContents = false,
             Padding = new Padding(4),
         };
-        var batchButton = new Button
-        {
-            Name = "BatchApplyMetadata",
-            Text = "Batch Apply Metadata",
-            AutoSize = true,
-            MinimumSize = new Size(180, 30),
-        };
-        batchButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
-        batchRow.Controls.Add(batchButton);
+        _batchMetadataButton.Name = "BatchApplyMetadata";
+        _batchMetadataButton.Text = "Batch Apply Metadata";
+        _batchMetadataButton.AutoSize = true;
+        _batchMetadataButton.MinimumSize = new Size(180, 30);
+        _batchMetadataButton.Click += async (_, _) => await BatchApplyX360DbMetadataAsync();
+        batchRow.Controls.Add(_batchMetadataButton);
         batchGroup.Controls.Add(batchRow);
         layout.Controls.Add(batchGroup, 0, 2);
 
