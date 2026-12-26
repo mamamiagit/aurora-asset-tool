@@ -43,6 +43,8 @@ public static class AurorixIcons
         int rows = (All.Count + columns - 1) / columns;
         var sheet = new Bitmap(columns * cellWidth + margin * 2, rows * cellHeight + margin * 2, PixelFormat.Format32bppArgb);
         using Graphics g = Graphics.FromImage(sheet);
+        using var labelFont = new Font("Segoe UI", 8.5f);
+        using var detailFont = new Font("Segoe UI", 7f);
         g.Clear(Color.FromArgb(239, 241, 244));
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -57,9 +59,9 @@ public static class AurorixIcons
             using Bitmap icon = CreateBitmap(All[i], 32);
             g.DrawImageUnscaled(icon, x + 10, y + 9);
             string label = LabelFor(All[i]);
-            TextRenderer.DrawText(g, label, new Font("Segoe UI", 8.5f), new Rectangle(x + 48, y + 8, 58, 34),
+            TextRenderer.DrawText(g, label, labelFont, new Rectangle(x + 48, y + 8, 58, 34),
                 Color.FromArgb(35, 43, 53), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
-            TextRenderer.DrawText(g, "16 / 24 / 32 px", new Font("Segoe UI", 7f), new Rectangle(x + 10, y + 48, 96, 16),
+            TextRenderer.DrawText(g, "16 / 24 / 32 px", detailFont, new Rectangle(x + 10, y + 48, 96, 16),
                 Color.FromArgb(105, 112, 122), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         }
         return sheet;
@@ -85,6 +87,15 @@ public static class AurorixIcons
         using var white = new SolidBrush(Color.White);
         using var darkBlue = new SolidBrush(Color.FromArgb(34, 66, 104));
         using var line = new Pen(Color.FromArgb(91, 104, 118), 1f);
+        using var whiteHeavyPen = new Pen(Color.White, 3f);
+        using var greenHeavyPen = new Pen(Color.FromArgb(93, 190, 86), 3f);
+        using var greenActionPen = new Pen(Color.FromArgb(49, 142, 73), 3f);
+        using var blueActionPen = new Pen(Color.FromArgb(49, 110, 177), 3f);
+        using var orangeHeavyPen = new Pen(Color.FromArgb(190, 104, 32), 3f);
+        using var darkHeavyPen = new Pen(Color.FromArgb(62, 72, 84), 4f);
+        using var downloadPen = new Pen(Color.FromArgb(50, 92, 143), 5f);
+        using var refreshPen = new Pen(Color.FromArgb(42, 119, 177), 4f);
+        using var warningPen = new Pen(Color.FromArgb(72, 60, 35), 3f);
 
         switch (icon)
         {
@@ -114,15 +125,15 @@ public static class AurorixIcons
                 g.FillRectangle(blue, 5, 5, 22, 22); g.DrawRectangle(outline, 5, 5, 22, 22);
                 g.FillRectangle(paper, 9, 5, 14, 8); g.DrawRectangle(outline, 9, 5, 14, 8);
                 g.FillRectangle(darkBlue, 12, 17, 8, 7);
-                if (icon == AurorixIcon.Backup) { g.DrawLine(new Pen(Color.White, 3), 16, 3, 16, 12); g.DrawLine(new Pen(Color.White, 3), 12, 8, 16, 12); g.DrawLine(new Pen(Color.White, 3), 20, 8, 16, 12); }
-                else { g.DrawLine(new Pen(Color.FromArgb(93, 190, 86), 3), 16, 29, 16, 18); g.DrawLine(new Pen(Color.FromArgb(93, 190, 86), 3), 12, 22, 16, 18); g.DrawLine(new Pen(Color.FromArgb(93, 190, 86), 3), 20, 22, 16, 18); }
+                if (icon == AurorixIcon.Backup) { g.DrawLine(whiteHeavyPen, 16, 3, 16, 12); g.DrawLine(whiteHeavyPen, 12, 8, 16, 12); g.DrawLine(whiteHeavyPen, 20, 8, 16, 12); }
+                else { g.DrawLine(greenHeavyPen, 16, 29, 16, 18); g.DrawLine(greenHeavyPen, 12, 22, 16, 18); g.DrawLine(greenHeavyPen, 20, 22, 16, 18); }
                 break;
             case AurorixIcon.Import:
             case AurorixIcon.Export:
                 g.FillRectangle(paper, 7, 3, 17, 24); g.DrawRectangle(outline, 7, 3, 17, 24);
                 g.DrawLine(line, 10, 9, 20, 9); g.DrawLine(line, 10, 13, 20, 13); g.DrawLine(line, 10, 17, 17, 17);
-                if (icon == AurorixIcon.Import) { g.DrawLine(new Pen(Color.FromArgb(49, 142, 73), 3), 25, 21, 16, 21); g.DrawLine(new Pen(Color.FromArgb(49, 142, 73), 3), 20, 17, 16, 21); g.DrawLine(new Pen(Color.FromArgb(49, 142, 73), 3), 20, 25, 16, 21); }
-                else { g.DrawLine(new Pen(Color.FromArgb(49, 110, 177), 3), 7, 21, 16, 21); g.DrawLine(new Pen(Color.FromArgb(49, 110, 177), 3), 12, 17, 16, 21); g.DrawLine(new Pen(Color.FromArgb(49, 110, 177), 3), 12, 25, 16, 21); }
+                if (icon == AurorixIcon.Import) { g.DrawLine(greenActionPen, 25, 21, 16, 21); g.DrawLine(greenActionPen, 20, 17, 16, 21); g.DrawLine(greenActionPen, 20, 25, 16, 21); }
+                else { g.DrawLine(blueActionPen, 7, 21, 16, 21); g.DrawLine(blueActionPen, 12, 17, 16, 21); g.DrawLine(blueActionPen, 12, 25, 16, 21); }
                 break;
             case AurorixIcon.CoverArt:
                 g.FillRectangle(blue, 5, 3, 22, 26); g.DrawRectangle(outline, 5, 3, 22, 26);
@@ -146,27 +157,27 @@ public static class AurorixIcons
             case AurorixIcon.BatchEdit:
                 g.FillRectangle(paper, 4, 4, 24, 24); g.DrawRectangle(outline, 4, 4, 24, 24);
                 for (int y = 9; y <= 21; y += 6) { g.FillRectangle(green, 7, y, 4, 4); g.DrawLine(line, 14, y + 2, 24, y + 2); }
-                g.DrawLine(new Pen(Color.FromArgb(190, 104, 32), 3), 19, 27, 28, 18);
+                g.DrawLine(orangeHeavyPen, 19, 27, 28, 18);
                 break;
             case AurorixIcon.Search:
                 g.FillEllipse(blue, 4, 3, 18, 18); g.DrawEllipse(outline, 4, 3, 18, 18);
-                g.DrawLine(new Pen(Color.FromArgb(62, 72, 84), 4), 19, 19, 28, 28);
+                g.DrawLine(darkHeavyPen, 19, 19, 28, 28);
                 g.DrawLine(new Pen(Color.White, 1), 8, 7, 16, 7);
                 break;
             case AurorixIcon.Download:
-                g.DrawLine(new Pen(Color.FromArgb(50, 92, 143), 5), 16, 3, 16, 21);
-                g.DrawLine(new Pen(Color.FromArgb(50, 92, 143), 5), 9, 14, 16, 21);
-                g.DrawLine(new Pen(Color.FromArgb(50, 92, 143), 5), 23, 14, 16, 21);
+                g.DrawLine(downloadPen, 16, 3, 16, 21);
+                g.DrawLine(downloadPen, 9, 14, 16, 21);
+                g.DrawLine(downloadPen, 23, 14, 16, 21);
                 g.FillRectangle(green, 5, 23, 22, 6); g.DrawRectangle(outline, 5, 23, 22, 6);
                 break;
             case AurorixIcon.Refresh:
-                g.DrawArc(new Pen(Color.FromArgb(42, 119, 177), 4), 5, 5, 22, 22, 35, 285);
+                g.DrawArc(refreshPen, 5, 5, 22, 22, 35, 285);
                 g.FillPolygon(blue, new[] { new Point(22, 3), new Point(29, 8), new Point(21, 11) });
                 break;
             case AurorixIcon.Warning:
                 g.FillPolygon(gold, new[] { new Point(16, 3), new Point(30, 28), new Point(2, 28) });
                 g.DrawPolygon(outline, new[] { new Point(16, 3), new Point(30, 28), new Point(2, 28) });
-                g.DrawLine(new Pen(Color.FromArgb(72, 60, 35), 3), 16, 10, 16, 20); g.FillEllipse(shadow, 14.5f, 23, 3, 3);
+                g.DrawLine(warningPen, 16, 10, 16, 20); g.FillEllipse(shadow, 14.5f, 23, 3, 3);
                 break;
             case AurorixIcon.Information:
                 g.FillEllipse(blue, 3, 3, 26, 26); g.DrawEllipse(outline, 3, 3, 26, 26);
